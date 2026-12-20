@@ -1,0 +1,10 @@
+export * from "./types.js";
+export { maskSecret, sanitizeEvidenceLine, computeFindingFingerprint } from "./masking.js";
+export { GitIgnoreMatcher, parseVigilIgnore, loadVigilIgnoreFile, isFindingIgnored, VigilIgnoreFormatError } from "./ignore.js";
+export { walkRepository } from "./walker.js";
+export { RULE_REGISTRY, ALL_RULES } from "./rules/registry.js";
+export { scanRepository, exceedsThreshold, VIGIL_VERSION } from "./scanner.js";
+export { formatTextReport } from "./formatters/text.js";
+export { formatJsonReport } from "./formatters/json.js";
+export { formatSarifReport } from "./formatters/sarif.js";
+export { formatHtmlReport } from "./formatters/html.js";

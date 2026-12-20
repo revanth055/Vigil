@@ -1,0 +1,31 @@
+{
+  "name": "vigil",
+  "version": "0.1.0",
+  "description": "A local-first security auditor for AI-built apps that flags exposed data, leaked secrets, and missing auth.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "vigil": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "scan": "tsx src/cli.ts scan",
+    "scan:sample": "tsx src/cli.ts scan examples/vulnerable-app --offline",
+    "server": "tsx src/server/cli.ts",
+    "dashboard:dev": "npm --prefix dashboard run dev",
+    "dashboard:build": "npm --prefix dashboard run build"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

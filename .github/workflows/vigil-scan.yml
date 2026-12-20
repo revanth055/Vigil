@@ -1,0 +1,29 @@
+name: Vigil Security Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Run Vitest rule and fixture suite
+        run: npm test
+      - name: Scan sample vulnerable app and generate SARIF
+        run: npx tsx src/cli.ts scan examples/vulnerable-app --format sarif --out vigil-sample.sarif --offline --fail-on none
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: vigil-sample.sarif
+          category: vigil-sample

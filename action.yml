@@ -1,0 +1,58 @@
+name: "Vigil Security Audit"
+description: "Run Vigil locally in CI and upload SARIF 2.1.0 results to GitHub Code Scanning."
+inputs:
+  path:
+    description: "Directory path to scan"
+    required: false
+    default: "."
+  fail-on:
+    description: "Minimum severity that returns a non-zero exit code (critical, high, medium, low, none)"
+    required: false
+    default: "high"
+  offline:
+    description: "Skip OSV.dev dependency lookup (R11)"
+    required: false
+    default: "false"
+  sarif-file:
+    description: "Output SARIF file path"
+    required: false
+    default: "vigil-results.sarif"
+  upload-sarif:
+    description: "Upload SARIF report to GitHub Code Scanning"
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node 24
+      uses: actions/setup-node@v4
+      with:
+        node-version: "24"
+
+    - name: Install Vigil dependencies
+      shell: bash
+      run: npm ci --prefix ${{ github.action_path }}
+
+    - name: Run Vigil scan
+      id: scan
+      shell: bash
+      run: |
+        OFFLINE_FLAG=""
+        if [ "${{ inputs.offline }}" = "true" ]; then
+          OFFLINE_FLAG="--offline"
+        fi
+        npx --prefix ${{ github.action_path }} tsx ${{ github.action_path }}/src/cli.ts scan "${{ inputs.path }}"           --format sarif           --out "${{ inputs.sarif-file }}"           --fail-on "${{ inputs.fail-on }}"           $OFFLINE_FLAG
+      continue-on-error: true
+
+    - name: Upload SARIF to GitHub Code Scanning
+      if: inputs.upload-sarif == 'true' && always()
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: vigil
+
+    - name: Enforce severity exit code
+      if: steps.scan.outcome == 'failure'
+      shell: bash
+      run: exit 1
